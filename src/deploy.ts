@@ -27,18 +27,18 @@ import { unshieldedToken } from '@midnight-ntwrk/ledger-v7';
 import { generateRandomSeed } from '@midnight-ntwrk/wallet-sdk-hd';
 
 // Shared utilities from the utils.ts file
-import { 
-  createWallet, 
-  createProviders, 
-  compiledContract, 
-  zkConfigPath 
+import {
+  createWallet,
+  createProviders,
+  compiledContract,
+  zkConfigPath
 } from './utils.js';
 
 // ─── Main Deploy Script ────────────────────────────────────────────────────────
 
 async function main() {
   console.log('\n╔══════════════════════════════════════════════════════════════╗');
-  console.log('║        Deploy Hello World to Midnight Preprod                ║');
+  console.log('║        Deploy Bonding Curve to Midnight Preprod              ║');
   console.log('╚══════════════════════════════════════════════════════════════╝\n');
 
   // Check if contract is compiled
@@ -72,18 +72,18 @@ async function main() {
     console.log('  Syncing with network...');
     const state = await Rx.firstValueFrom(
       walletCtx.wallet.state().pipe(
-        Rx.throttleTime(5000), 
+        Rx.throttleTime(5000),
         Rx.filter((s) => s.isSynced)
       )
     );
-    
+
     const address = walletCtx.unshieldedKeystore.getBech32Address();
     const balance = state.unshielded.balances[unshieldedToken().raw] ?? 0n;
 
     console.log(`\n  Wallet Address: ${address}`);
     console.log(`  Balance: ${balance.toLocaleString()} tNight\n`);
 
-        // 2. Fund wallet if needed
+    // 2. Fund wallet if needed
     if (balance === 0n) {
       console.log('─── Step 2: Fund Your Wallet ───────────────────────────────────\n');
       console.log('  Visit: https://faucet.preprod.midnight.network/');
@@ -111,7 +111,7 @@ async function main() {
       const nightUtxos = dustState.unshielded.availableCoins.filter(
         (c: any) => !c.meta?.registeredForDustGeneration
       );
-      
+
       if (nightUtxos.length > 0) {
         console.log('  Registering for DUST generation...');
         const recipe = await walletCtx.wallet.registerNightUtxosForDustGeneration(
@@ -135,16 +135,23 @@ async function main() {
     }
     console.log('  DUST tokens ready!\n');
 
-        // 4. Deploy contract
+    // 4. Deploy contract
     console.log('─── Step 4: Deploy Contract ────────────────────────────────────\n');
     console.log('  Setting up providers...');
     const providers = await createProviders(walletCtx);
 
     console.log('  Deploying contract (this may take 30-60 seconds)...\n');
+    const deployerAddress = Buffer.from(walletCtx.unshieldedKeystore.getPublicKey(), 'hex');
+
     const deployed = await deployContract(providers, {
       compiledContract,
-      privateStateId: 'helloWorldState',
-      initialPrivateState: {},
+      privateStateId: 'bondingCurveState',
+      initialPrivateState: { address: deployerAddress },
+      args: [
+        10n,             // initialSlope
+        deployerAddress, // initialOwner
+        0n               // cap (uncapped)
+      ],
     });
 
     const contractAddress = deployed.deployTxData.public.contractAddress;

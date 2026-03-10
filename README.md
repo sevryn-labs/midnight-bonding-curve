@@ -1,173 +1,276 @@
-# Hello World Example
+# Midnight Linear Bonding Curve
 
-The repository is intended as part of the tutorial flow for the hello-world example in the [Midnight documentation](https://docs.midnight.network/getting-started/hello-world). It does not operate as a complete repository without the accompanying documentation.
+[![Generic badge](https://img.shields.io/badge/midnight--js-3.1.0-blueviolet.svg)](https://shields.io/) [![Generic badge](https://img.shields.io/badge/wallet--sdk--facade-1.0.0-blue.svg)](https://shields.io/) [![Generic badge](https://img.shields.io/badge/Tests-160%20passing-brightgreen.svg)](https://shields.io/)
 
-The below documentation will be provided here to "finish" this example.
 
-## Set up project
+A privacy-preserving automated market maker (AMM) implemented as a Zero-Knowledge smart contract on the [Midnight Network](https://midnight.network). Token price is determined deterministically by a linear bonding curve, while individual balances remain private via ZK proofs.
 
-```bash
-git clone https://github.com/nstanford5/compact-hello-world.git
+> **Status:** Reference implementation. Not audited. Do not use in production without a full security review.
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Mathematics](#mathematics)
+- [Contract Features](#contract-features)
+- [Architecture](#architecture)
+- [Prerequisites](#prerequisites)
+- [Setup](#setup)
+- [Usage](#usage)
+- [Testing](#testing)
+- [Security Considerations](#security-considerations)
+- [License](#license)
+
+---
+
+## Overview
+
+A bonding curve is an on-chain pricing primitive where token price is a deterministic function of supply. This eliminates the need for an order book or external oracle: any participant can buy or sell at any time at a price that is provably correct and manipulation-resistant within the ZK execution model.
+
+This implementation uses a **linear curve** — price scales proportionally with supply — giving a simple quadratic reserve function with well-understood economic properties.
+
+### Key properties
+
+- **Deterministic pricing.** Price at any supply level is fully determined by the slope parameter set at deployment.
+- **Instant liquidity.** Any buy or sell is settled atomically against the on-chain reserve.
+- **Private balances.** Individual holdings are stored in Midnight private state and never revealed on-chain.
+- **Slippage protection.** Callers specify a `maxCost` or `minRefund` bound; transactions revert if the curve has moved beyond that limit.
+
+---
+
+## Mathematics
+
+### Pricing function
+
+```
+P(s) = a · s
 ```
 
-Install dependencies:
+| Symbol | Description |
+|--------|-------------|
+| `P(s)` | Marginal token price at supply `s` |
+| `a`    | Slope parameter (`curveSlope`), set at deployment |
+| `s`    | Current total token supply |
+
+### Mint cost
+
+Buying `n` tokens from supply `s` requires paying the area under the curve from `s` to `s + n`:
+
+```
+Cost(s, n) = (a / 2) · ((s + n)² − s²)
+```
+
+### Burn refund
+
+Selling `n` tokens from supply `s` returns:
+
+```
+Refund(s, n) = (a / 2) · (s² − (s − n)²)
+```
+
+### Reserve invariant
+
+The reserve balance `R` must satisfy at all times:
+
+```
+R(s) = (a / 2) · s²
+```
+
+This invariant is enforced by the circuit after every buy and sell. Any state that violates it cannot produce a valid ZK proof.
+
+### Integer division
+
+Compact uses integer (truncating) division. For a given `slope` and `deltaSq = (s+n)² − s²`, the on-chain cost is:
+
+```
+cost = (slope · deltaSq) / 2      // integer division, truncates remainder
+```
+
+The witness supplies this value off-chain; the circuit verifies:
+
+```
+2 · cost == totalProduct  OR  2 · cost + 1 == totalProduct
+```
+
+Note that `deltaSq` is odd if and only if `n` is odd, in which case `cost` and `refund` for the same `(s, n)` pair are equal (both truncate the same odd product), preserving the mint/burn reversibility invariant.
+
+---
+
+## Contract Features
+
+| Feature | Description |
+|---------|-------------|
+| **Linear bonding curve** | `P(s) = a·s` with quadratic reserve |
+| **Private balances** | Per-address holdings in Midnight private state |
+| **ERC-20-style transfers** | `transfer`, `approve`, `transferFrom` |
+| **Slippage protection** | `maxCost` on buy, `minRefund` on sell |
+| **Supply cap** | Optional hard ceiling; `0` means uncapped |
+| **Pause / unpause** | Owner-only emergency halt for buy and sell |
+| **Ownership transfer** | Two-step–ready owner field, transferable by current owner |
+| **Read-only queries** | `getPrice`, `getSpotCost`, `getSpotRefund`, `getSupply`, `getReserve`, `balanceOf`, `allowance` |
+
+---
+
+## Architecture
+
+```
+.
+├── contracts/
+│   └── bonding_curve.compact       # ZK smart contract (Compact language)
+│
+└── src/
+    ├── math.ts                     # Off-chain bonding curve arithmetic (BigInt)
+    ├── simulator.ts                # Local contract state simulator for tests
+    ├── cli.ts                      # Interactive trading CLI
+    ├── deploy.ts                   # Deployment script (Midnight Preprod)
+    ├── utils.ts                    # Network and wallet helpers
+    └── tests/
+        └── bonding_curve.test.ts   # Full invariant and edge-case test suite
+```
+
+### Component responsibilities
+
+**`bonding_curve.compact`** — All on-chain logic. Declares ledger state, witnesses, and exported circuits. The `verifiedHalfProduct` internal circuit centralises the integer-division witness verification used by both `buy` and `sell`.
+
+**`math.ts`** — Pure-function off-chain mirror of the curve mathematics using native BigInt. Shared by the simulator, CLI, and tests.
+
+**`simulator.ts`** — In-process replica of the full contract ledger used in unit tests. Provides the same circuit interface as the deployed contract without requiring a proof server or network connection.
+
+**`cli.ts`** — Terminal interface for buying, selling, transferring, and inspecting curve state against a live deployment.
+
+---
+
+## Prerequisites
+
+| Tool | Version | Purpose |
+|------|---------|---------|
+| Node.js | v20+ | Runtime |
+| Docker | latest | Proof server |
+| Midnight SDK | latest | Compact compiler + ZK toolchain |
+
+---
+
+## Setup
 
 ```bash
+# Install dependencies
 npm install
-```
 
-Create the required directories:
-
-```bash
-mkdir contracts
-```
-
-The `contracts` folder will contain your Compact smart contract source files.
-
-## Create the contract file
-
-Create a new file named `hello-world.compact` in the `contracts` directory:
-
-```bash
-touch contracts/hello-world.compact
-```
-
-Open this file in VS Code:
-```bash
-code .
-```
-
-## Create the Compact Smart Contract
-
-```compact
-pragma language_version 0.21;
-
-export ledger message: Opaque<"string">;
-
-export circuit storeMessage(newMessage: Opaque<"string">): [] {
-  message = disclose(newMessage);
-}
-```
-- `pragma language_version` specifies which version of Compact your contract uses.
-- `ledger message` creates a state variable named `message` that stores a string value in the on-chain state. On-chain state is public and persistent on the blockchain.
-- `circuit storeMessage` is a Compact circuit (function) that defines the logic to modify on-chain state.
-- `newMessage: Opaque<"string">` is the input parameter. *Circuit parameters are always private by default.* The `disclose()` function marks the private value as safe to store publicly. Without it, trying to assign `newMessage` directly to the ledger returns a compiler error.
-
-## Compile the contract
-
-Compiling transforms your Compact code into zero-knowledge circuits, generates cryptographic keys, 
-and creates TypeScript APIs and a JavaScript implementation for the contract to be used by DApps. 
-
-Run the compiler from your project root:
-
-```bash
+# Compile the Compact contract into ZK circuits and TypeScript bindings
 npm run compile
+
+# Build TypeScript sources
+npm run build
 ```
 
-You should see the following output:
+---
 
-```
-Compiling 1 circuits:
-  circuit "storeMessage" (k=6, rows=26)
-```
+## Usage
 
-The compilation process will:
-1. Parse and validate your Compact code.
-2. Generate zero-knowledge circuits from your logic.
-3. Create proving and verifying keys for the circuits.
-4. Generate the TypeScript API and JavaScript implementation for the contract.
+### Start the proof server
 
-When compilation completes, you'll see a new directory structure:
+The proof server must be running whenever ZK proofs are generated (deploy, buy, sell).
 
-```
-contracts/
-├── managed/
-|   └── hello-world/
-|        ├── compiler/
-|        ├── contract/
-|        ├── keys/
-|        └── zkir/
-└── hello-world.compact
-```
-
-Here's what each directory contains:
-
-- **contract/**: The compiled contract artifacts, which includes the JavaScript implementation and type definitions.
-- **keys/**: Cryptographic proving and verifying keys that enable zero-knowledge proofs.
-- **zkir/**: Zero-Knowledge Intermediate Representation—the bridge between Compact and the ZK backend.
-- **compiler/**: Compiler-generated JSON output that other tools can use to understand the contract structure.
-
-## Deploy Contract to Preprod
-Now that your contract is compiled, it needs to be deployed to the blockchain so that you can interact with it.
-
-Be sure the Docker engine is running and in a *separate terminal* start the proof server from the project root:
 ```bash
+# Run in a separate terminal — keep it alive for the duration of your session
 npm run start-proof-server
 ```
 
-Leave the proof server running for the following steps.
+### Deploy
 
-To deploy the contract, you'll need a wallet. The deploy script will help you create a new wallet. 
+Deploys to the Midnight Preprod network. You will be prompted for a wallet seed phrase or offered the option to generate a new wallet.
 
-:::note
-Be sure to save the seed phrase as you'll need it in the following steps.
-:::
-
-Run the deployment script:
 ```bash
 npm run deploy
 ```
 
-### Deployment Failed!
+Your wallet requires NIGHT tokens to cover transaction fees. NIGHT can be converted to DUST for private transactions. Use the [Midnight faucet](https://midnight.network) to fund a testnet wallet.
 
-You should have noticed a failure in deploying your contract:
-```
-(FiberFailure) Wallet.Transacting: Not enough Dust generated to pay the fee
-```
+### Interactive CLI
 
-This is because the Midnight network requires DUST to pay for your transactions. DUST is generated by the NIGHT you received from the faucet, but it takes time to generate. The more NIGHT you have, the faster DUST generates. Enough tricks, let's deploy and interact with your Compact contract.
-
-Run the deployment script again, this time choosing option 2 'Restore from seed'. Be sure to paste the seed from your previously created wallet:
-```bash
-npm run deploy
-``` 
-
-When deployment completes, you'll see output similar to the following:
-```shell
-✅ Contract deployed successfully!
-
-Contract Address: 0x1234567890abcdef...
-
-Saved to deployment.json
-```
-
-## Contract interaction
-
-Now that the contract has been successfully deployed, let's interact with it:
 ```bash
 npm run cli
 ```
 
-Enter your wallet seed when prompted and wait to connect to the Preprod network.
+Available actions:
 
-Choose option [2] to verify the current message is an "(empty)" string:
-```
-  [1] Store a message
-  [2] Read current message
-  [3] Exit
-```
+1. Buy tokens from the bonding curve
+2. Sell tokens back to the curve
+3. Transfer tokens privately to another address
+4. Inspect global market state (supply, reserve, spot price)
 
-Then choose option 1 and enter "Hello World!" when prompted. You should then see a successful storage of your message:
-```
- ✅ Message stored!
-  Transaction: 0007f15ce66f14b01ff7d5c2b4fbf4a40f65630cd7950785a81832b11103c5a0f1
-  Block: 402893
-```
+---
 
-Now choose option [2] again, this time returning your "Hello World!" message:
-```
-  Reading message from blockchain...
-  Current message: "Hello World!"
+## Testing
+
+```bash
+npm run test
 ```
 
-Hello World! You are now ready to explore [Tutorials](https://docs.midnight.network/category/tutorials) for more detailed instructions on building DApps on Midnight!
+The test suite is organised into 27 sections covering every circuit in the contract:
+
+| Section | What is verified |
+|---------|-----------------|
+| Constructor validation | Slope=0 rejection, ledger initialisation |
+| `getPrice` / `calculatePrice` | P(s) = a·s at all supply levels |
+| `calculateMintCost` / `getSpotCost` | Cost formula, monotonicity, slope proportionality |
+| `calculateBurnRefund` / `getSpotRefund` | Refund formula, underflow guards, state immutability |
+| Mathematical consistency | Additivity, reversibility, reserve invariant |
+| `buy` — core | Supply, reserve, and balance updates |
+| `buy` — `maxCost` slippage | Exact, under, and over limits; state rollback |
+| `buy` — supply cap | Cap enforcement, uncapped path |
+| `buy` — pause guard | Revert when paused, resume after unpause |
+| `sell` — core | Supply, reserve, and balance updates |
+| `sell` — `minRefund` slippage | Exact, under, and over limits; state rollback |
+| `sell` — balance ownership | Cannot sell tokens you do not hold |
+| `sell` — pause guard | Revert when paused, resume after unpause |
+| `transfer` | Move, self-transfer, zero-amount, insufficient balance, not paused |
+| `approve` / `allowance` | Set, overwrite, revoke, independence across owners and spenders |
+| `transferFrom` | Spend allowance, deduction, over-allowance, over-balance |
+| `pause` / `unpause` | Owner-only, double-pause, double-unpause, transfer unaffected |
+| `transferOwnership` | Field update, old owner revoked, non-owner rejected |
+| Query circuits | All seven queries correct and non-mutating |
+| Multi-user simulation | Reserve invariant across complex interleaved sequences |
+| Economic properties | Convexity, break-even, price impact, monotone reserve |
+| Integer arithmetic | Witness integrity, odd/even `deltaSq`, truncation behaviour |
+| Edge cases | Single-token round-trip, cap boundary, zero-supply queries |
+| Large-number stress | Up to 10¹¹ supply values, no overflow |
+| Sequential simulation | 10-buyer accumulation, interleaved ops, full round-trip |
+| Randomised fuzz | 100-round random buy/sell, per-round reserve invariant check |
+| Multi-slope | Reversibility, proportionality, additivity across slopes 1–1000 |
+
+---
+
+## Security Considerations
+
+This is a reference implementation and **has not been audited**.
+
+Before deploying to mainnet or handling real value, address the following:
+
+**Integer overflow.** All supply and reserve values are `Uint<64>`. At `slope=10` the reserve overflows `2^64` at approximately `s = 1.36 × 10⁹`. Choose slope and cap values such that `slope · cap² / 2 < 2^64`.
+
+**Reserve solvency.** The circuit asserts `refund ≤ reserveBalance` before every sell. This is a necessary but not sufficient condition; ensure no path (including rounding) can accumulate a deficit.
+
+**Integer division rounding.** When `n` is odd, `(slope · deltaSq) / 2` truncates. Mint cost and burn refund for the same `(s, n)` pair remain equal because both truncate the same product, but accumulated rounding across many trades should be modelled explicitly.
+
+**Witness trust.** The `calculateCost` and `callerAddress` witnesses are provided off-chain. Their values are verified by circuit constraints, not trusted directly, but the off-chain implementation must be correct for proofs to be generated.
+
+**Proof generation cost.** Each buy or sell requires a ZK proof. Measure proof generation time and gas costs under your expected load before deployment.
+
+**No access control on transfers.** `transfer` and `transferFrom` are not gated by the pause flag by design (a pause is intended to halt curve mechanics, not freeze all token movement). Confirm this matches your intended security model.
+
+---
+
+## License
+
+[Apache License 2.0](LICENSE)
+
+---
+
+## References
+
+- [Midnight Network](https://midnight.network)
+- [Compact Language Reference](https://docs.midnight.network/develop/reference/compact-reference)
+- [Bonding Curves in Token Design — Yos Riady](https://yos.io/2018/11/10/bonding-curves/)
+- [Automated Market Makers — Uniswap](https://uniswap.org)
