@@ -194,7 +194,9 @@ export circuit sell(n: Uint<64>, minRefund: Uint<64>): [] {
         assert(n <= balance, "Insufficient token balance");
         
         const newSupply = s - n;
-        const refund = verifiedHalfProduct(curveSlope, newSupply as Uint<64>, s);
+        const refund = disclose(s == n) 
+            ? reserveBalance 
+            : verifiedHalfProduct(curveSlope, newSupply as Uint<64>, s);
         assert(refund >= minRefund, "Refund below minRefund slippage limit");
         assert(refund <= reserveBalance, "Insufficient reserve balance for refund");
         
@@ -342,7 +344,29 @@ export circuit getSpotRefund(n: Uint<64>): Uint<64> {
     const s    = totalSupply;
     assert(n <= s, "Cannot quote refund for more than total supply");
     const sNew = s - n;
-    return verifiedHalfProduct(curveSlope, sNew as Uint<64>, s);
+    return disclose(s == n)
+        ? reserveBalance
+        : verifiedHalfProduct(curveSlope, sNew as Uint<64>, s);
+}
+
+/**
+ * quoteBuy() — Alias for getSpotCost for protocol parity.
+ */
+export circuit quoteBuy(n: Uint<64>): Uint<64> {
+    const s = totalSupply;
+    return verifiedHalfProduct(curveSlope, s, (s + n) as Uint<64>);
+}
+
+/**
+ * quoteSell() — Alias to getSpotRefund for protocol parity.
+ */
+export circuit quoteSell(n: Uint<64>): Uint<64> {
+    const s = totalSupply;
+    assert(n <= s, "Cannot sell more than total supply");
+    const sNew = s - n;
+    return disclose(s == n) 
+        ? reserveBalance 
+        : verifiedHalfProduct(curveSlope, sNew as Uint<64>, s);
 }
 
 /**

@@ -5,6 +5,7 @@ import * as Rx from 'rxjs';
 import { Buffer } from 'node:buffer';
 import chalk from 'chalk';
 import logSymbols from 'log-symbols';
+import { bech32m } from 'bech32';
 
 // Midnight SDK imports
 import { findDeployedContract } from '@midnight-ntwrk/midnight-js-contracts';
@@ -14,7 +15,8 @@ import {
   createWallet,
   createProviders,
   compiledContract,
-  BondingCurve
+  BondingCurve,
+  normalizeAddress
 } from './utils.js';
 import { BondingCurveMath } from './math.js';
 
@@ -54,7 +56,8 @@ async function main() {
     console.log('  Setting up providers...');
     const providers = await createProviders(walletCtx);
 
-    const userAddress = Buffer.from(walletCtx.unshieldedKeystore.getPublicKey(), 'hex');
+    const userUnshieldedAddress = String(walletCtx.unshieldedKeystore.getBech32Address());
+    const userAddress = normalizeAddress(userUnshieldedAddress);
 
     console.log('  Joining contract...');
     const contract = await findDeployedContract(providers, {
@@ -106,6 +109,7 @@ async function main() {
           try {
             const amountStr = await rl.question('\n  How many tokens to buy? ');
             const n = BigInt(amountStr);
+            if (n <= 0n) throw new Error("Amount must be greater than zero");
 
             // Fetch current state for a quote
             const ledgerData = await providers.publicDataProvider.queryContractState(deployment.contractAddress);
@@ -113,18 +117,31 @@ async function main() {
             const ledger = BondingCurve.ledger(ledgerData.data);
 
             const cost = BondingCurveMath.calculateMintCost(ledger.totalSupply, n, ledger.curveSlope);
-            console.log(`${chalk.blue('  Estimated Cost:')} ${cost} DUST`);
+            const currentPrice = BondingCurveMath.calculatePrice(ledger.totalSupply, ledger.curveSlope);
+            const maxCost = (cost * 110n) / 100n;
+
+            console.log(chalk.magenta('\n  --- Trade Preview ---'));
+            console.log(`  Tokens to Buy:   ${n}`);
+            console.log(`  Spot Price:      ${currentPrice} DUST`);
+            console.log(`  Est. Total Cost: ${cost} DUST`);
+            console.log(`  Max Cost Limit:  ${maxCost} DUST (+10% slippage tolerance)`);
+            console.log(chalk.magenta('  ---------------------\n'));
 
             const confirm = await rl.question('  Confirm purchase? (y/n) ');
             if (confirm.toLowerCase() === 'y') {
               console.log('  Executing buy (30-60 seconds)...\n');
-              // maxCost with 10% slippage
-              const maxCost = (cost * 110n) / 100n;
               const tx = await contract.callTx.buy(n, maxCost);
               console.log(logSymbols.success, `Tokens purchased! Tx: ${tx.public.txId}`);
             }
-          } catch (e) {
-            console.error(logSymbols.error, chalk.red(`Error: ${e instanceof Error ? e.message : e}`));
+          } catch (e: any) {
+            const errStr = e.toString();
+            if (errStr.includes("exceeds maxCost")) {
+               console.log(chalk.red('\n  Trade failed: Slippage tolerance exceeded. Curve price moved or cost calculation misaligned.'));
+            } else if (errStr.includes("expected a cell")) {
+               console.log(chalk.red('\n  Trade failed: Arithmetic or map lookup error in circuit.'));
+            } else {
+               console.error(logSymbols.error, chalk.red(`Error: ${e instanceof Error ? e.message : e}`));
+            }
           }
           break;
 
@@ -132,39 +149,68 @@ async function main() {
           try {
             const amountStr = await rl.question('\n  How many tokens to sell? ');
             const n = BigInt(amountStr);
+            if (n <= 0n) throw new Error("Amount must be greater than zero");
 
             const ledgerData = await providers.publicDataProvider.queryContractState(deployment.contractAddress);
             if (!ledgerData) throw new Error("Failed to fetch ledger state");
             const ledger = BondingCurve.ledger(ledgerData.data);
 
             const refund = BondingCurveMath.calculateBurnRefund(ledger.totalSupply, n, ledger.curveSlope);
-            console.log(`${chalk.blue('  Estimated Refund:')} ${refund} DUST`);
+            const currentPrice = BondingCurveMath.calculatePrice(ledger.totalSupply, ledger.curveSlope);
+            const minRefund = (refund * 90n) / 100n;
+
+            console.log(chalk.magenta('\n  --- Trade Preview ---'));
+            console.log(`  Tokens to Sell:  ${n}`);
+            console.log(`  Spot Price:      ${currentPrice} DUST`);
+            console.log(`  Est. Refund:     ${refund} DUST`);
+            console.log(`  Min Refund Lim:  ${minRefund} DUST (-10% slippage tolerance)`);
+            console.log(chalk.magenta('  ---------------------\n'));
 
             const confirm = await rl.question('  Confirm sale? (y/n) ');
             if (confirm.toLowerCase() === 'y') {
               console.log('  Executing sell (30-60 seconds)...\n');
-              // minRefund with 10% slippage
-              const minRefund = (refund * 90n) / 100n;
               const tx = await contract.callTx.sell(n, minRefund);
               console.log(logSymbols.success, `Tokens sold! Tx: ${tx.public.txId}`);
             }
-          } catch (e) {
-            console.error(logSymbols.error, chalk.red(`Error: ${e instanceof Error ? e.message : e}`));
+          } catch (e: any) {
+             const errStr = e.toString();
+             if (errStr.includes("below minRefund")) {
+                 console.log(chalk.red('\n  Trade failed: Slippage tolerance exceeded. Curve price dropped or estimate misaligned.'));
+             } else if (errStr.includes("Insufficient token balance")) {
+                 console.log(chalk.red('\n  Trade failed: You do not own enough tokens.'));
+             } else {
+                 console.error(logSymbols.error, chalk.red(`Error: ${e instanceof Error ? e.message : e}`));
+             }
           }
           break;
 
         case '3':
           try {
-            const toHex = await rl.question('\n  Recipient Public Key Hash (hex): ');
+            const bech32AddressStr = await rl.question('\n  Recipient Address (mn_addr...): ');
             const amountStr = await rl.question('  Amount to transfer: ');
             const amount = BigInt(amountStr);
-            const to = Buffer.from(toHex.trim(), 'hex');
+            if (amount <= 0n) throw new Error("Amount must be greater than zero");
+
+            // Client-side balance check
+            const ledgerData = await providers.publicDataProvider.queryContractState(deployment.contractAddress);
+            if (!ledgerData) throw new Error("Failed to fetch ledger state");
+            
+            const ledger = BondingCurve.ledger(ledgerData.data);
+            const myBalance = ledger.balances.member(userAddress) ? ledger.balances.lookup(userAddress) : 0n;
+            
+            if (amount > myBalance) {
+                console.log(chalk.red(`\n  Insufficient balance. You only have ${myBalance} tokens.`));
+                break;
+            }
+
+            // Normalize bech32 address to its underlying hex identity key (32 bytes)
+            const toBuffer = normalizeAddress(bech32AddressStr);
 
             console.log('  Executing transfer...\n');
-            const tx = await contract.callTx.transfer(to, amount);
-            console.log(logSymbols.success, `Transfer complete! Tx: ${tx.public.txId}`);
-          } catch (e) {
-            console.error(logSymbols.error, chalk.red(`Error: ${e instanceof Error ? e.message : e}`));
+            const tx = await contract.callTx.transfer(toBuffer, amount);
+            console.log(logSymbols.success, `Transfer complete! TxId: ${tx.public.txId}`);
+          } catch (e: any) {
+            console.error(logSymbols.error, chalk.red(`Error: Invalid address or transfer failed (${e.message})`));
           }
           break;
 

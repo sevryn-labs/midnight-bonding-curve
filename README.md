@@ -110,6 +110,10 @@ Note that `deltaSq` is odd if and only if `n` is odd, in which case `cost` and `
 | **Ownership transfer** | Two-step–ready owner field, transferable by current owner |
 | **Read-only queries** | `getPrice`, `getSpotCost`, `getSpotRefund`, `getSupply`, `getReserve`, `balanceOf`, `allowance` |
 
+### Address Normalization
+To prevent identity mismatches, the protocol utilizes **Midnight Unshielded Addresses** (`mn_addr_...`) as the canonical user identity.
+The CLI automatically decodes the `Bech32m` unshielded string into byte payloads and applies a `SHA-256` hash to guarantee a deterministic 32-byte identity key for the smart contract's internal mappings. Shielded addresses and coin public keys are explicitly bypassed for token interactions.
+
 ---
 
 ## Architecture

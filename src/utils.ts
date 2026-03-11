@@ -18,6 +18,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { WebSocket } from 'ws';
 import * as Rx from 'rxjs';
 import { Buffer } from 'buffer';
+import { bech32m } from 'bech32';
+import * as crypto from 'node:crypto';
 
 // Midnight SDK imports
 import { httpClientProofProvider } from '@midnight-ntwrk/midnight-js-http-client-proof-provider';
@@ -203,8 +205,13 @@ export async function createProviders(
 
   const zkConfigProvider = new NodeZkConfigProvider(zkConfigPath) as any;
 
+  // Make the local DB name unique per wallet so multiple seeds can be used
+  // seamlessly without encryption decryption errors for BOTH state and signing keys.
+  const walletId = walletCtx.unshieldedKeystore.getPublicKey().substring(0, 8);
+
   return {
     privateStateProvider: levelPrivateStateProvider({
+      midnightDbName: `midnight-level-db-${walletId}`,
       privateStateStoreName: 'bonding-curve-state',
       walletProvider
     }),
@@ -217,4 +224,18 @@ export async function createProviders(
     walletProvider,
     midnightProvider: walletProvider,
   };
+}
+
+/**
+ * normalizeAddress() — Generates a consistent 32-byte identity key for a user
+ * based on their Bech32m unshielded address (mn_addr_preprod1...).
+ * 
+ * We use unshielded addresses as the canonical user identity because it seamlessly 
+ * maps to the wallet's standard public identifier, while hashing it guarantees 
+ * exactly 32-bytes required by the contract Map state.
+ */
+export function normalizeAddress(bech32Address: string): Uint8Array {
+    const decoded = bech32m.decode(bech32Address.trim());
+    const bytes = bech32m.fromWords(decoded.words);
+    return crypto.createHash('sha256').update(Buffer.from(bytes)).digest();
 }

@@ -160,21 +160,21 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
           __compactRuntime.typeError('transfer',
                                      'argument 1 (as invoked from Typescript)',
-                                     'bonding_curve.compact line 217 char 1',
+                                     'bonding_curve.compact line 219 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
         if (!(to_0.buffer instanceof ArrayBuffer && to_0.BYTES_PER_ELEMENT === 1 && to_0.length === 32)) {
           __compactRuntime.typeError('transfer',
                                      'argument 1 (argument 2 as invoked from Typescript)',
-                                     'bonding_curve.compact line 217 char 1',
+                                     'bonding_curve.compact line 219 char 1',
                                      'Bytes<32>',
                                      to_0)
         }
         if (!(typeof(amount_0) === 'bigint' && amount_0 >= 0n && amount_0 <= 18446744073709551615n)) {
           __compactRuntime.typeError('transfer',
                                      'argument 2 (argument 3 as invoked from Typescript)',
-                                     'bonding_curve.compact line 217 char 1',
+                                     'bonding_curve.compact line 219 char 1',
                                      'Uint<0..18446744073709551616>',
                                      amount_0)
         }
@@ -205,21 +205,21 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
           __compactRuntime.typeError('approve',
                                      'argument 1 (as invoked from Typescript)',
-                                     'bonding_curve.compact line 245 char 1',
+                                     'bonding_curve.compact line 247 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
         if (!(spender_0.buffer instanceof ArrayBuffer && spender_0.BYTES_PER_ELEMENT === 1 && spender_0.length === 32)) {
           __compactRuntime.typeError('approve',
                                      'argument 1 (argument 2 as invoked from Typescript)',
-                                     'bonding_curve.compact line 245 char 1',
+                                     'bonding_curve.compact line 247 char 1',
                                      'Bytes<32>',
                                      spender_0)
         }
         if (!(typeof(amount_0) === 'bigint' && amount_0 >= 0n && amount_0 <= 18446744073709551615n)) {
           __compactRuntime.typeError('approve',
                                      'argument 2 (argument 3 as invoked from Typescript)',
-                                     'bonding_curve.compact line 245 char 1',
+                                     'bonding_curve.compact line 247 char 1',
                                      'Uint<0..18446744073709551616>',
                                      amount_0)
         }
@@ -251,28 +251,28 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
           __compactRuntime.typeError('transferFrom',
                                      'argument 1 (as invoked from Typescript)',
-                                     'bonding_curve.compact line 255 char 1',
+                                     'bonding_curve.compact line 257 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
         if (!(tokenOwner_0.buffer instanceof ArrayBuffer && tokenOwner_0.BYTES_PER_ELEMENT === 1 && tokenOwner_0.length === 32)) {
           __compactRuntime.typeError('transferFrom',
                                      'argument 1 (argument 2 as invoked from Typescript)',
-                                     'bonding_curve.compact line 255 char 1',
+                                     'bonding_curve.compact line 257 char 1',
                                      'Bytes<32>',
                                      tokenOwner_0)
         }
         if (!(to_0.buffer instanceof ArrayBuffer && to_0.BYTES_PER_ELEMENT === 1 && to_0.length === 32)) {
           __compactRuntime.typeError('transferFrom',
                                      'argument 2 (argument 3 as invoked from Typescript)',
-                                     'bonding_curve.compact line 255 char 1',
+                                     'bonding_curve.compact line 257 char 1',
                                      'Bytes<32>',
                                      to_0)
         }
         if (!(typeof(amount_0) === 'bigint' && amount_0 >= 0n && amount_0 <= 18446744073709551615n)) {
           __compactRuntime.typeError('transferFrom',
                                      'argument 3 (argument 4 as invoked from Typescript)',
-                                     'bonding_curve.compact line 255 char 1',
+                                     'bonding_curve.compact line 257 char 1',
                                      'Uint<0..18446744073709551616>',
                                      amount_0)
         }
@@ -302,7 +302,7 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
           __compactRuntime.typeError('pause',
                                      'argument 1 (as invoked from Typescript)',
-                                     'bonding_curve.compact line 285 char 1',
+                                     'bonding_curve.compact line 287 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
@@ -325,7 +325,7 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
           __compactRuntime.typeError('unpause',
                                      'argument 1 (as invoked from Typescript)',
-                                     'bonding_curve.compact line 296 char 1',
+                                     'bonding_curve.compact line 298 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
@@ -349,14 +349,14 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
           __compactRuntime.typeError('transferOwnership',
                                      'argument 1 (as invoked from Typescript)',
-                                     'bonding_curve.compact line 309 char 1',
+                                     'bonding_curve.compact line 311 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
         if (!(newOwner_0.buffer instanceof ArrayBuffer && newOwner_0.BYTES_PER_ELEMENT === 1 && newOwner_0.length === 32)) {
           __compactRuntime.typeError('transferOwnership',
                                      'argument 1 (argument 2 as invoked from Typescript)',
-                                     'bonding_curve.compact line 309 char 1',
+                                     'bonding_curve.compact line 311 char 1',
                                      'Bytes<32>',
                                      newOwner_0)
         }
@@ -384,7 +384,7 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
           __compactRuntime.typeError('getPrice',
                                      'argument 1 (as invoked from Typescript)',
-                                     'bonding_curve.compact line 321 char 1',
+                                     'bonding_curve.compact line 323 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
@@ -408,14 +408,14 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
           __compactRuntime.typeError('getSpotCost',
                                      'argument 1 (as invoked from Typescript)',
-                                     'bonding_curve.compact line 331 char 1',
+                                     'bonding_curve.compact line 333 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
         if (!(typeof(n_0) === 'bigint' && n_0 >= 0n && n_0 <= 18446744073709551615n)) {
           __compactRuntime.typeError('getSpotCost',
                                      'argument 1 (argument 2 as invoked from Typescript)',
-                                     'bonding_curve.compact line 331 char 1',
+                                     'bonding_curve.compact line 333 char 1',
                                      'Uint<0..18446744073709551616>',
                                      n_0)
         }
@@ -442,14 +442,14 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
           __compactRuntime.typeError('getSpotRefund',
                                      'argument 1 (as invoked from Typescript)',
-                                     'bonding_curve.compact line 341 char 1',
+                                     'bonding_curve.compact line 343 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
         if (!(typeof(n_0) === 'bigint' && n_0 >= 0n && n_0 <= 18446744073709551615n)) {
           __compactRuntime.typeError('getSpotRefund',
                                      'argument 1 (argument 2 as invoked from Typescript)',
-                                     'bonding_curve.compact line 341 char 1',
+                                     'bonding_curve.compact line 343 char 1',
                                      'Uint<0..18446744073709551616>',
                                      n_0)
         }
@@ -467,6 +467,74 @@ export class Contract {
         partialProofData.output = { value: _descriptor_1.toValue(result_0), alignment: _descriptor_1.alignment() };
         return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
       },
+      quoteBuy: (...args_1) => {
+        if (args_1.length !== 2) {
+          throw new __compactRuntime.CompactError(`quoteBuy: expected 2 arguments (as invoked from Typescript), received ${args_1.length}`);
+        }
+        const contextOrig_0 = args_1[0];
+        const n_0 = args_1[1];
+        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
+          __compactRuntime.typeError('quoteBuy',
+                                     'argument 1 (as invoked from Typescript)',
+                                     'bonding_curve.compact line 355 char 1',
+                                     'CircuitContext',
+                                     contextOrig_0)
+        }
+        if (!(typeof(n_0) === 'bigint' && n_0 >= 0n && n_0 <= 18446744073709551615n)) {
+          __compactRuntime.typeError('quoteBuy',
+                                     'argument 1 (argument 2 as invoked from Typescript)',
+                                     'bonding_curve.compact line 355 char 1',
+                                     'Uint<0..18446744073709551616>',
+                                     n_0)
+        }
+        const context = { ...contextOrig_0, gasCost: __compactRuntime.emptyRunningCost() };
+        const partialProofData = {
+          input: {
+            value: _descriptor_1.toValue(n_0),
+            alignment: _descriptor_1.alignment()
+          },
+          output: undefined,
+          publicTranscript: [],
+          privateTranscriptOutputs: []
+        };
+        const result_0 = this._quoteBuy_0(context, partialProofData, n_0);
+        partialProofData.output = { value: _descriptor_1.toValue(result_0), alignment: _descriptor_1.alignment() };
+        return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
+      },
+      quoteSell: (...args_1) => {
+        if (args_1.length !== 2) {
+          throw new __compactRuntime.CompactError(`quoteSell: expected 2 arguments (as invoked from Typescript), received ${args_1.length}`);
+        }
+        const contextOrig_0 = args_1[0];
+        const n_0 = args_1[1];
+        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
+          __compactRuntime.typeError('quoteSell',
+                                     'argument 1 (as invoked from Typescript)',
+                                     'bonding_curve.compact line 363 char 1',
+                                     'CircuitContext',
+                                     contextOrig_0)
+        }
+        if (!(typeof(n_0) === 'bigint' && n_0 >= 0n && n_0 <= 18446744073709551615n)) {
+          __compactRuntime.typeError('quoteSell',
+                                     'argument 1 (argument 2 as invoked from Typescript)',
+                                     'bonding_curve.compact line 363 char 1',
+                                     'Uint<0..18446744073709551616>',
+                                     n_0)
+        }
+        const context = { ...contextOrig_0, gasCost: __compactRuntime.emptyRunningCost() };
+        const partialProofData = {
+          input: {
+            value: _descriptor_1.toValue(n_0),
+            alignment: _descriptor_1.alignment()
+          },
+          output: undefined,
+          publicTranscript: [],
+          privateTranscriptOutputs: []
+        };
+        const result_0 = this._quoteSell_0(context, partialProofData, n_0);
+        partialProofData.output = { value: _descriptor_1.toValue(result_0), alignment: _descriptor_1.alignment() };
+        return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
+      },
       getSupply: (...args_1) => {
         if (args_1.length !== 1) {
           throw new __compactRuntime.CompactError(`getSupply: expected 1 argument (as invoked from Typescript), received ${args_1.length}`);
@@ -475,7 +543,7 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
           __compactRuntime.typeError('getSupply',
                                      'argument 1 (as invoked from Typescript)',
-                                     'bonding_curve.compact line 351 char 1',
+                                     'bonding_curve.compact line 375 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
@@ -498,7 +566,7 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
           __compactRuntime.typeError('getReserve',
                                      'argument 1 (as invoked from Typescript)',
-                                     'bonding_curve.compact line 358 char 1',
+                                     'bonding_curve.compact line 382 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
@@ -522,14 +590,14 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
           __compactRuntime.typeError('balanceOf',
                                      'argument 1 (as invoked from Typescript)',
-                                     'bonding_curve.compact line 367 char 1',
+                                     'bonding_curve.compact line 391 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
         if (!(account_0.buffer instanceof ArrayBuffer && account_0.BYTES_PER_ELEMENT === 1 && account_0.length === 32)) {
           __compactRuntime.typeError('balanceOf',
                                      'argument 1 (argument 2 as invoked from Typescript)',
-                                     'bonding_curve.compact line 367 char 1',
+                                     'bonding_curve.compact line 391 char 1',
                                      'Bytes<32>',
                                      account_0)
         }
@@ -557,21 +625,21 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
           __compactRuntime.typeError('allowance',
                                      'argument 1 (as invoked from Typescript)',
-                                     'bonding_curve.compact line 380 char 1',
+                                     'bonding_curve.compact line 404 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
         if (!(tokenOwner_0.buffer instanceof ArrayBuffer && tokenOwner_0.BYTES_PER_ELEMENT === 1 && tokenOwner_0.length === 32)) {
           __compactRuntime.typeError('allowance',
                                      'argument 1 (argument 2 as invoked from Typescript)',
-                                     'bonding_curve.compact line 380 char 1',
+                                     'bonding_curve.compact line 404 char 1',
                                      'Bytes<32>',
                                      tokenOwner_0)
         }
         if (!(spender_0.buffer instanceof ArrayBuffer && spender_0.BYTES_PER_ELEMENT === 1 && spender_0.length === 32)) {
           __compactRuntime.typeError('allowance',
                                      'argument 2 (argument 3 as invoked from Typescript)',
-                                     'bonding_curve.compact line 380 char 1',
+                                     'bonding_curve.compact line 404 char 1',
                                      'Bytes<32>',
                                      spender_0)
         }
@@ -605,6 +673,8 @@ export class Contract {
       getPrice: this.circuits.getPrice,
       getSpotCost: this.circuits.getSpotCost,
       getSpotRefund: this.circuits.getSpotRefund,
+      quoteBuy: this.circuits.quoteBuy,
+      quoteSell: this.circuits.quoteSell,
       getSupply: this.circuits.getSupply,
       getReserve: this.circuits.getReserve,
       balanceOf: this.circuits.balanceOf,
@@ -674,6 +744,8 @@ export class Contract {
     state_0.setOperation('getPrice', new __compactRuntime.ContractOperation());
     state_0.setOperation('getSpotCost', new __compactRuntime.ContractOperation());
     state_0.setOperation('getSpotRefund', new __compactRuntime.ContractOperation());
+    state_0.setOperation('quoteBuy', new __compactRuntime.ContractOperation());
+    state_0.setOperation('quoteSell', new __compactRuntime.ContractOperation());
     state_0.setOperation('getSupply', new __compactRuntime.ContractOperation());
     state_0.setOperation('getReserve', new __compactRuntime.ContractOperation());
     state_0.setOperation('balanceOf', new __compactRuntime.ContractOperation());
@@ -1168,7 +1240,21 @@ export class Contract {
       const newSupply_0 = (__compactRuntime.assert(s_0 >= n_0,
                                                    'result of subtraction would be negative'),
                            s_0 - n_0);
-      const refund_0 = this._verifiedHalfProduct_0(context,
+      const refund_0 = this._equal_3(s_0, n_0) ?
+                       _descriptor_1.fromValue(__compactRuntime.queryLedgerState(context,
+                                                                                 partialProofData,
+                                                                                 [
+                                                                                  { dup: { n: 0 } },
+                                                                                  { idx: { cached: false,
+                                                                                           pushPath: false,
+                                                                                           path: [
+                                                                                                  { tag: 'value',
+                                                                                                    value: { value: _descriptor_6.toValue(1n),
+                                                                                                             alignment: _descriptor_6.alignment() } }] } },
+                                                                                  { popeq: { cached: false,
+                                                                                             result: undefined } }]).value)
+                       :
+                       this._verifiedHalfProduct_0(context,
                                                    partialProofData,
                                                    _descriptor_1.fromValue(__compactRuntime.queryLedgerState(context,
                                                                                                              partialProofData,
@@ -1342,7 +1428,7 @@ export class Contract {
                                                                                                   result: undefined } }]).value);
         const tmp_0 = ((t1) => {
                         if (t1 > 18446744073709551615n) {
-                          throw new __compactRuntime.CompactError('bonding_curve.compact line 228 char 46: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 18446744073709551615');
+                          throw new __compactRuntime.CompactError('bonding_curve.compact line 230 char 46: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 18446744073709551615');
                         }
                         return t1;
                       })(toBalance_0 + amount_0);
@@ -1543,7 +1629,7 @@ export class Contract {
                                        { ins: { cached: true, n: 1 } }]);
     const tmp_2 = ((t1) => {
                     if (t1 > 18446744073709551615n) {
-                      throw new __compactRuntime.CompactError('bonding_curve.compact line 276 char 52: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 18446744073709551615');
+                      throw new __compactRuntime.CompactError('bonding_curve.compact line 278 char 52: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 18446744073709551615');
                     }
                     return t1;
                   })(toBalance_0 + amount_0);
@@ -1568,7 +1654,7 @@ export class Contract {
   }
   _pause_0(context, partialProofData) {
     const caller_0 = this._callerAddress_0(context, partialProofData);
-    __compactRuntime.assert(this._equal_3(caller_0,
+    __compactRuntime.assert(this._equal_4(caller_0,
                                           _descriptor_0.fromValue(__compactRuntime.queryLedgerState(context,
                                                                                                     partialProofData,
                                                                                                     [
@@ -1609,7 +1695,7 @@ export class Contract {
   }
   _unpause_0(context, partialProofData) {
     const caller_0 = this._callerAddress_0(context, partialProofData);
-    __compactRuntime.assert(this._equal_4(caller_0,
+    __compactRuntime.assert(this._equal_5(caller_0,
                                           _descriptor_0.fromValue(__compactRuntime.queryLedgerState(context,
                                                                                                     partialProofData,
                                                                                                     [
@@ -1650,7 +1736,7 @@ export class Contract {
   }
   _transferOwnership_0(context, partialProofData, newOwner_0) {
     const caller_0 = this._callerAddress_0(context, partialProofData);
-    __compactRuntime.assert(this._equal_5(caller_0,
+    __compactRuntime.assert(this._equal_6(caller_0,
                                           _descriptor_0.fromValue(__compactRuntime.queryLedgerState(context,
                                                                                                     partialProofData,
                                                                                                     [
@@ -1679,7 +1765,7 @@ export class Contract {
   _getPrice_0(context, partialProofData) {
     return ((t1) => {
              if (t1 > 18446744073709551615n) {
-               throw new __compactRuntime.CompactError('bonding_curve.compact line 322 char 12: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 18446744073709551615');
+               throw new __compactRuntime.CompactError('bonding_curve.compact line 324 char 12: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 18446744073709551615');
              }
              return t1;
            })(_descriptor_1.fromValue(__compactRuntime.queryLedgerState(context,
@@ -1739,7 +1825,7 @@ export class Contract {
                                        s_0,
                                        ((t1) => {
                                          if (t1 > 18446744073709551615n) {
-                                           throw new __compactRuntime.CompactError('bonding_curve.compact line 334 char 47: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 18446744073709551615');
+                                           throw new __compactRuntime.CompactError('bonding_curve.compact line 336 char 47: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 18446744073709551615');
                                          }
                                          return t1;
                                        })(sNew_0));
@@ -1762,6 +1848,51 @@ export class Contract {
     const sNew_0 = (__compactRuntime.assert(s_0 >= n_0,
                                             'result of subtraction would be negative'),
                     s_0 - n_0);
+    if (this._equal_7(s_0, n_0)) {
+      return _descriptor_1.fromValue(__compactRuntime.queryLedgerState(context,
+                                                                       partialProofData,
+                                                                       [
+                                                                        { dup: { n: 0 } },
+                                                                        { idx: { cached: false,
+                                                                                 pushPath: false,
+                                                                                 path: [
+                                                                                        { tag: 'value',
+                                                                                          value: { value: _descriptor_6.toValue(1n),
+                                                                                                   alignment: _descriptor_6.alignment() } }] } },
+                                                                        { popeq: { cached: false,
+                                                                                   result: undefined } }]).value);
+    } else {
+      return this._verifiedHalfProduct_0(context,
+                                         partialProofData,
+                                         _descriptor_1.fromValue(__compactRuntime.queryLedgerState(context,
+                                                                                                   partialProofData,
+                                                                                                   [
+                                                                                                    { dup: { n: 0 } },
+                                                                                                    { idx: { cached: false,
+                                                                                                             pushPath: false,
+                                                                                                             path: [
+                                                                                                                    { tag: 'value',
+                                                                                                                      value: { value: _descriptor_6.toValue(2n),
+                                                                                                                               alignment: _descriptor_6.alignment() } }] } },
+                                                                                                    { popeq: { cached: false,
+                                                                                                               result: undefined } }]).value),
+                                         sNew_0,
+                                         s_0);
+    }
+  }
+  _quoteBuy_0(context, partialProofData, n_0) {
+    const s_0 = _descriptor_1.fromValue(__compactRuntime.queryLedgerState(context,
+                                                                          partialProofData,
+                                                                          [
+                                                                           { dup: { n: 0 } },
+                                                                           { idx: { cached: false,
+                                                                                    pushPath: false,
+                                                                                    path: [
+                                                                                           { tag: 'value',
+                                                                                             value: { value: _descriptor_6.toValue(0n),
+                                                                                                      alignment: _descriptor_6.alignment() } }] } },
+                                                                           { popeq: { cached: false,
+                                                                                      result: undefined } }]).value);
     return this._verifiedHalfProduct_0(context,
                                        partialProofData,
                                        _descriptor_1.fromValue(__compactRuntime.queryLedgerState(context,
@@ -1776,8 +1907,62 @@ export class Contract {
                                                                                                                              alignment: _descriptor_6.alignment() } }] } },
                                                                                                   { popeq: { cached: false,
                                                                                                              result: undefined } }]).value),
-                                       sNew_0,
-                                       s_0);
+                                       s_0,
+                                       ((t1) => {
+                                         if (t1 > 18446744073709551615n) {
+                                           throw new __compactRuntime.CompactError('bonding_curve.compact line 357 char 47: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 18446744073709551615');
+                                         }
+                                         return t1;
+                                       })(s_0 + n_0));
+  }
+  _quoteSell_0(context, partialProofData, n_0) {
+    const s_0 = _descriptor_1.fromValue(__compactRuntime.queryLedgerState(context,
+                                                                          partialProofData,
+                                                                          [
+                                                                           { dup: { n: 0 } },
+                                                                           { idx: { cached: false,
+                                                                                    pushPath: false,
+                                                                                    path: [
+                                                                                           { tag: 'value',
+                                                                                             value: { value: _descriptor_6.toValue(0n),
+                                                                                                      alignment: _descriptor_6.alignment() } }] } },
+                                                                           { popeq: { cached: false,
+                                                                                      result: undefined } }]).value);
+    __compactRuntime.assert(n_0 <= s_0, 'Cannot sell more than total supply');
+    const sNew_0 = (__compactRuntime.assert(s_0 >= n_0,
+                                            'result of subtraction would be negative'),
+                    s_0 - n_0);
+    if (this._equal_8(s_0, n_0)) {
+      return _descriptor_1.fromValue(__compactRuntime.queryLedgerState(context,
+                                                                       partialProofData,
+                                                                       [
+                                                                        { dup: { n: 0 } },
+                                                                        { idx: { cached: false,
+                                                                                 pushPath: false,
+                                                                                 path: [
+                                                                                        { tag: 'value',
+                                                                                          value: { value: _descriptor_6.toValue(1n),
+                                                                                                   alignment: _descriptor_6.alignment() } }] } },
+                                                                        { popeq: { cached: false,
+                                                                                   result: undefined } }]).value);
+    } else {
+      return this._verifiedHalfProduct_0(context,
+                                         partialProofData,
+                                         _descriptor_1.fromValue(__compactRuntime.queryLedgerState(context,
+                                                                                                   partialProofData,
+                                                                                                   [
+                                                                                                    { dup: { n: 0 } },
+                                                                                                    { idx: { cached: false,
+                                                                                                             pushPath: false,
+                                                                                                             path: [
+                                                                                                                    { tag: 'value',
+                                                                                                                      value: { value: _descriptor_6.toValue(2n),
+                                                                                                                               alignment: _descriptor_6.alignment() } }] } },
+                                                                                                    { popeq: { cached: false,
+                                                                                                               result: undefined } }]).value),
+                                         sNew_0,
+                                         s_0);
+    }
   }
   _getSupply_0(context, partialProofData) {
     return _descriptor_1.fromValue(__compactRuntime.queryLedgerState(context,
@@ -1929,7 +2114,7 @@ export class Contract {
     return true;
   }
   _equal_3(x0, y0) {
-    if (!x0.every((x, i) => y0[i] === x)) { return false; }
+    if (x0 !== y0) { return false; }
     return true;
   }
   _equal_4(x0, y0) {
@@ -1938,6 +2123,18 @@ export class Contract {
   }
   _equal_5(x0, y0) {
     if (!x0.every((x, i) => y0[i] === x)) { return false; }
+    return true;
+  }
+  _equal_6(x0, y0) {
+    if (!x0.every((x, i) => y0[i] === x)) { return false; }
+    return true;
+  }
+  _equal_7(x0, y0) {
+    if (x0 !== y0) { return false; }
+    return true;
+  }
+  _equal_8(x0, y0) {
+    if (x0 !== y0) { return false; }
     return true;
   }
 }

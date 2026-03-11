@@ -87,36 +87,44 @@ The PLBC utilizes Midnight's hybrid state model:
 *   **Private State**: Individual token balances are stored in persistent private state on the participant's local machine. 
 *   **Confidential Transfers**: Tokens can be moved between users without revealing the sender, recipient, or amount to the public ledger, as only the encrypted state commitments are updated on-chain.
 
-## 11. Administrative Controls
+## 11. Identity and Address Normalization
+
+To ensure seamless interoperability between external wallets and the smart contract's deterministic state maps, the PLBC protocol implements a strict **Address Normalization** standard.
+
+*   **Canonical Identity**: The protocol explicitly uses **Unshielded Addresses** as the canonical identity for token ownership rather than Shielded Addresses or underlying Coin Public Keys. This ensures deterministic, public-facing identity mapping that facilitates direct peer-to-peer transfers without requiring out-of-band sender/receiver handshake protocols.
+*   **Bech32m Standard**: All user-facing interfaces (CLI, UI) must accept addresses in the standard Midnight `Bech32m` format (e.g., `mn_addr_...`).
+*   **Normalization Function**: Inside the contract's zero-knowledge maps (`Map<Bytes<32>, Uint<64>>`), identities are stored as 32-byte hashes. The normalization process decodes the Bech32m string into its raw payload bytes, and applies a `SHA-256` hash to guarantee a consistent, fixed-length 32-byte identity key.
+
+## 12. Administrative Controls
 
 *   **Pause Mechanism**: The contract owner may set the `paused` flag to `true`. While paused, `mint` and `burn` circuits will revert. `transfer` and `balanceOf` remain functional to allow users to move their assets.
 *   **Ownership Transfer**: The current owner may designate a new address as the owner.
 *   **Slope Initialization**: The slope $a$ is fixed at deployment and cannot be modified.
 
-## 12. Supply Caps and Constraints
+## 13. Supply Caps and Constraints
 
 The protocol supports an optional `supplyCap`.
 *   If `supplyCap > 0`, any mint operation resulting in $s + n > supplyCap$ will revert.
 *   Calculations are performed using `Uint<64>`. Large slope values combined with large supply may result in arithmetic overflow. Participants should verify curve parameters before interaction.
 
-## 13. Failure Conditions
+## 14. Failure Conditions
 
 1.  **Arithmetic Overflow**: If $(s+n)^2$ exceeds $2^{64}-1$, the circuit will fail to prove.
 2.  **Insufficient Collateral**: If the participant's DUST balance is less than $C(s, n)$, the transaction will fail.
 3.  **Circuit Contention**: High-frequency trading may result in "expected a cell" errors if the public state or private tree root moves between proof generation and submission.
 
-## 14. Security Considerations
+## 15. Security Considerations
 
 *   **Front-running**: While Midnight's ZK nature hides transaction details, the *intent* to mint or burn can be inferred by observers. The slippage guards are the primary defense.
 *   **Flash Loans**: The curve is resistant to flash loan manipulation as the price is determined uniquement by supply, which requires actual collateral deposit to move.
 *   **Key Security**: Loss of the wallet seed results in the permanent loss of private token balances, as the ledger only stores commitments.
 
-## 15. Economic Properties
+## 16. Economic Properties
 
 *   **Convexity**: The cost function is convex, meaning larger single-transaction mints are disproportionately more expensive than smaller ones, naturally dampening extreme volatility.
 *   **Early Adopter Incentive**: The linear growth of $P(s)$ provides a direct incentive for early liquidity provision.
 
-## 16. Limitations and Assumptions
+## 17. Limitations and Assumptions
 
 *   **Linearity**: The model assumes a fixed linear slope. It does not account for dynamic adjustments based on external market data (Oracles).
 *   **Finality**: Users must wait for block finality to ensure their private state update is immutable on the ledger.

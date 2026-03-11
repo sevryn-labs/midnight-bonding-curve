@@ -31,7 +31,8 @@ import {
   createWallet,
   createProviders,
   compiledContract,
-  zkConfigPath
+  zkConfigPath,
+  normalizeAddress
 } from './utils.js';
 
 // ─── Main Deploy Script ────────────────────────────────────────────────────────
@@ -141,7 +142,8 @@ async function main() {
     const providers = await createProviders(walletCtx);
 
     console.log('  Deploying contract (this may take 30-60 seconds)...\n');
-    const deployerAddress = Buffer.from(walletCtx.unshieldedKeystore.getPublicKey(), 'hex');
+    const deployerUnshieldedAddress = String(walletCtx.unshieldedKeystore.getBech32Address());
+    const deployerAddress = normalizeAddress(deployerUnshieldedAddress);
 
     const deployed = await deployContract(providers, {
       compiledContract,
